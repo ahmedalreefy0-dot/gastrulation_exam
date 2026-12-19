@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>امتحان Gastrulation التفاعلي — 4 مستويات</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --border: #334155;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(160deg, #0b1220 0%, #111c33 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 50px;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 16px;
+    }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .level-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 12px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .level-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      background: #2f4058;
+    }
+    .level-btn .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .level-btn h3 {
+      margin: 4px 0;
+      font-size: 1.05rem;
+    }
+    .level-btn span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .q-en {
+      direction: ltr;
+      text-align: left;
+      font-size: 1.12rem;
+      font-weight: 600;
+      background: #131f33;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      direction: ltr;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #31445f;
+    }
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+    .opt-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .opt-btn.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+    .opt-letter {
+      min-width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .feedback {
+      margin-top: 18px;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: #131f33;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .fb-status {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .fb-status.ok { background: var(--ok-bg); color: #86efac; border: 1px solid var(--ok); }
+    .fb-status.bad { background: var(--bad-bg); color: #fca5a5; border: 1px solid var(--bad); }
+    .fb-block {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .fb-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .fb-block p, .fb-block ul {
+      margin: 4px 0;
+      font-size: 0.94rem;
+      color: #e2e8f0;
+    }
+    .fb-block ul { padding-right: 18px; }
+    .vocab-box {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #33455e; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .score-box {
+      text-align: center;
+      padding: 18px;
+      border-radius: 12px;
+      background: #131f33;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .score-big {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 4px 0;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .stat-ok { background: var(--ok-bg); color: #86efac; border: 1px solid var(--ok); }
+    .stat-bad { background: var(--bad-bg); color: #fca5a5; border: 1px solid var(--bad); }
+    .weak-box {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .weak-box h3 {
+      margin: 0 0 8px;
+      color: #fcd34d;
+      font-size: 1rem;
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #131f33;
+    }
+    .review-item.ok { border-right: 4px solid var(--ok); }
+    .review-item.bad { border-right: 4px solid var(--bad); }
+    .hidden { display: none; }
+    .ltr { direction: ltr; display: inline-block; unicode-bidi: embed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>امتحان Gastrulation التفاعلي</h1>
+      <p>مبني بالكامل على محاضرة <strong>gastrulation 2023.pdf</strong> — أ.د. أحمد صابر | 4 مستويات × 10 أسئلة MCQ</p>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <section id="home-screen" class="card">
+      <h2 style="margin-top:0; font-size:1.2rem;">اختار المستوى اللي تحب تبدأ بيه:</h2>
+      <p style="color:var(--muted); margin-top:4px; font-size:0.93rem;">
+        كل مستوى فيه 10 أسئلة باللغة الإنجليزية. بمجرد ما تختار إجابتك هيظهرلك فورًا إذا كانت صح ولا غلط، مع الترجمة الكاملة بالعربي، وشرح المصطلحات المهمة، والتفسير العلمي من المحاضرة.
+      </p>
+      <div class="levels-grid">
+        <button class="level-btn" onclick="startLevel(0)">
+          <div class="tag">Level 1</div>
+          <h3>Easy</h3>
+          <span>سهل — أسئلة مباشرة</span>
+        </button>
+        <button class="level-btn" onclick="startLevel(1)">
+          <div class="tag">Level 2</div>
+          <h3>Below Average</h3>
+          <span>أقل من المتوسط</span>
+        </button>
+        <button class="level-btn" onclick="startLevel(2)">
+          <div class="tag">Level 3</div>
+          <h3>Medium</h3>
+          <span>متوسط — فهم وتفاصيل</span>
+        </button>
+        <button class="level-btn" onclick="startLevel(3)">
+          <div class="tag">Level 4</div>
+          <h3>Above Average</h3>
+          <span>فوق المتوسط — ربط واستنتاج</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="card hidden">
+      <div class="top-bar">
+        <div>
+          <span class="badge" id="level-badge">Level 1: Easy</span>
+        </div>
+        <div>سؤال <strong id="q-index">1</strong> من <strong>10</strong> | الدرجة الحالية: <strong id="live-score">0</strong></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+      <div class="q-en" id="q-en"></div>
+      <div class="options" id="options-container"></div>
+
+      <div class="feedback" id="feedback-box">
+        <div class="fb-status" id="fb-status"></div>
+
+        <div class="fb-block">
+          <h4>الترجمة العربية للسؤال والاختيارات</h4>
+          <p id="fb-q-ar" style="font-weight:600;"></p>
+          <ul id="fb-opts-ar"></ul>
+        </div>
+
+        <div class="vocab-box" id="fb-vocab"></div>
+
+        <div class="fb-block">
+          <h4>الشرح العلمي (من الملف فقط)</h4>
+          <p id="fb-exp"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">السؤال التالي ←</button>
+          <button class="btn btn-secondary" onclick="goHome()">رجوع للقائمة الرئيسية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="result-screen" class="card hidden">
+      <div class="score-box">
+        <div style="color:var(--muted); font-size:0.95rem;" id="res-level-title"></div>
+        <div class="score-big" id="res-score">0 / 10</div>
+        <div id="res-comment" style="font-size:1.02rem; margin-top:4px;"></div>
+        <div class="stats-row">
+          <span class="stat-pill stat-ok" id="res-ok">صحيحة: 0</span>
+          <span class="stat-pill stat-bad" id="res-bad">خاطئة: 0</span>
+        </div>
+      </div>
+
+      <div class="weak-box" id="weak-box"></div>
+
+      <div class="actions" style="margin-bottom:20px;">
+        <button class="btn btn-primary hidden" id="next-level-btn" onclick="startNextLevel()"></button>
+        <button class="btn btn-secondary" onclick="retryLevel()">إعادة نفس المستوى</button>
+        <button class="btn btn-secondary" onclick="goHome()">اختيار مستوى آخر</button>
+      </div>
+
+      <h3 style="margin:12px 0;">المراجعة الكاملة للأسئلة العشرة</h3>
+      <div id="review-container"></div>
+    </section>
+  </div>
+
+  <script>
+    const levels = [
+      {
+        name: "Easy",
+        label: "Level 1: Easy (سهل)",
+        questions: [
+          {
+            topic: "تعريف Gastrulation",
+            q: "Gastrulation is the formation of the three germinal layers:",
+            opts: [
+              "Ectoderm, mesoderm, and endoderm",
+              "Epiblast, hypoblast, and trophoblast",
+              "Amnion, chorion, and allantois",
+              "Somites, notochord, and coelom"
+            ],
+            ans: 0,
+            qAr: "عملية الـ Gastrulation (التبطين) هي تكوين الطبقات الجرثومية الثلاث:",
+            optsAr: [
+              "Ectoderm (الإكتوديرم)، و Mesoderm (الميزوديرم)، و Endoderm (الإندوديرم).",
+              "Epiblast (الإبيبلاست)، و Hypoblast (الهايبوبلاست)، و Trophoblast (التروفوبلاست).",
+              "Amnion (الأمنيون)، و Chorion (الكوريون)، و Allantois (الألانتويس).",
+              "Somites (السومايتس)، و Notochord (الحبل الظهري)، و Coelom (التجويف)."
+            ],
+            vocab: "كلمة <strong>germinal layers</strong> معناها الطبقات الجرثومية الأساسية اللي بيتكوّن منها جسم الجنين.",
+            exp: "حسب أول سلايد في الملف، تعريف الـ Gastrulation هو تكوين الطبقات الجرثومية الثلاث: ectoderm و mesoderm و endoderm. باقي الاختيارات عبارة عن تراكيب تانية أو أغشية جنينية أو مراحل لاحقة."
+          },
+          {
+            topic: "مكان حدوث Gastrulation في الطيور",
+            q: "In birds, gastrulation occurs in the central part of the discoblastula called:",
+            opts: [
+              "Area opaca",
+              "Area pellucida",
+              "Trophoblast",
+              "Yolk sac"
+            ],
+            ans: 1,
+            qAr: "في الطيور، تحدث عملية الـ Gastrulation في الجزء المركزي من الـ discoblastula ويُسمّى:",
+            optsAr: [
+              "Area opaca (المنطقة المعتمة).",
+              "Area pellucida (المنطقة الشفافة).",
+              "Trophoblast (التروفوبلاست).",
+              "Yolk sac (كيس المح)."
+            ],
+            vocab: "<strong>central part</strong> = الجزء المركزي. <strong>overlying</strong> = يقع فوق.",
+            exp: "في الملف مكتوب بالنص إن Gastrulation of birds بيحصل في الجزء المركزي من الـ discoblastula اللي هو area pellucida فوق الـ subgerminal space."
+          },
+          {
+            topic: "تكوين طبقة Hypoblast",
+            q: "The first step of gastrulation in birds is the formation of the:",
+            opts: [
+              "Notochord",
+              "Primitive streak",
+              "Hypoblast",
+              "Neural tube"
+            ],
+            ans: 2,
+            qAr: "أول خطوة من خطوات الـ Gastrulation في الطيور هي تكوين:",
+            optsAr: [
+              "Notochord (الحبل الظهري).",
+              "Primitive streak (الخط البدائي).",
+              "Hypoblast (الهايبوبلاست).",
+              "Neural tube (الأنبوب العصبي)."
+            ],
+            vocab: "<strong>first step</strong> = الخطوة الأولى.",
+            exp: "الـ 5 خطوات في الطيور بالترتيب في الملف: 1) Hypoblast formation، 2) Primitive streak formation، 3) Notochord formation، 4) Mesoderm differentiation، 5) Folding of embryo."
+          },
+          {
+            topic: "التجويف الجديد في Gastrulation",
+            q: "During gastrulation, a new cavity is formed called the:",
+            opts: [
+              "Gastrocoel",
+              "Amniotic cavity",
+              "Neural groove",
+              "Air sac"
+            ],
+            ans: 0,
+            qAr: "أثناء عملية الـ Gastrulation، يتكوّن تجويف جديد يُسمّى:",
+            optsAr: [
+              "Gastrocoel (الجاستروسيل).",
+              "Amniotic cavity (التجويف الأمنيوني).",
+              "Neural groove (الأخدود العصبي).",
+              "Air sac (كيس الهواء)."
+            ],
+            vocab: "<strong>cavity</strong> = تجويف.",
+            exp: "في أول سلايد في الملف مكتوب ضمن خصائص الـ gastrulation: Formation of new cavity gastrocoel."
+          },
+          {
+            topic: "الاسم الآخر لطبقة Hypoblast",
+            q: "The hypoblast layer is also known as:",
+            opts: [
+              "Definitive ectoderm",
+              "Primitive endoderm",
+              "Paraxial mesoderm",
+              "Somatopleure"
+            ],
+            ans: 1,
+            qAr: "طبقة الـ hypoblast تُعرف أيضًا باسم:",
+            optsAr: [
+              "Definitive ectoderm (الإكتوديرم النهائي).",
+              "Primitive endoderm (الإندوديرم البدائي).",
+              "Paraxial mesoderm (الميزوديرم بجانب المحور).",
+              "Somatopleure (السوماتوبلور)."
+            ],
+            vocab: "<strong>also known as</strong> = يُعرف أيضًا بـ.",
+            exp: "الملف بيقول: So embryo becomes formed of two layers epiblast and hypoblast cells (primitive endoderm)."
+          },
+          {
+            topic: "مصير خلية Epiblast",
+            q: "The epiblast cells that remain on the surface will form the:",
+            opts: [
+              "Endoderm",
+              "Mesoderm",
+              "Ectoderm",
+              "Extraembryonic endoderm"
+            ],
+            ans: 2,
+            qAr: "خلايا الـ epiblast التي تبقى على السطح ستكوّن طبقة:",
+            optsAr: [
+              "Endoderm (الإندوديرم).",
+              "Mesoderm (الميزوديرم).",
+              "Ectoderm (الإكتوديرم).",
+              "Extraembryonic endoderm (الإندوديرم خارج الجنين)."
+            ],
+            vocab: "<strong>remain</strong> = تبقى.",
+            exp: "في سلايد الـ Primitive streak مكتوب إن الـ epiblast cell will form the ectoderm، أما الخلايا اللي بتنزل لجوه عن طريق الخط البدائي هي اللي بتكوّن endoderm و mesoderm."
+          },
+          {
+            topic: "اسم العقدة الأمامية في Primitive streak",
+            q: "The cranial end of the primitive streak contains a structure called the primitive node or:",
+            opts: [
+              "Hensen's node",
+              "Somite",
+              "Archenteron",
+              "Yolk stalk"
+            ],
+            ans: 0,
+            qAr: "الطرف الأمامي (الرأسي) من الـ primitive streak يحتوي على تركيب يُسمّى primitive node أو:",
+            optsAr: [
+              "Hensen's node (عقدة هنسن).",
+              "Somite (السومايت).",
+              "Archenteron (الأمعاء البدائية).",
+              "Yolk stalk (ساق المح)."
+            ],
+            vocab: "<strong>cranial end</strong> = الطرف الأمامي ناحية الرأس (عكس caudal).",
+            exp: "في الملف مكتوب: The primitive streak is formed of 2 primitive folds, primitive groove, primitive pit and primitive node or Hensen node cranially."
+          },
+          {
+            topic: "وقت حدوث Gastrulation في الثدييات",
+            q: "In mammals, gastrulation occurs during the end of the:",
+            opts: [
+              "1st week",
+              "2nd week",
+              "4th week",
+              "6th week"
+            ],
+            ans: 1,
+            qAr: "في الثدييات، تحدث عملية الـ Gastrulation خلال نهاية:",
+            optsAr: [
+              "الأسبوع الأول.",
+              "الأسبوع الثاني.",
+              "الأسبوع الرابع.",
+              "الأسبوع السادس."
+            ],
+            vocab: "<strong>during the end of</strong> = خلال نهاية.",
+            exp: "مكتوب نصًا في سلايد Gastrulation of mammals: Gastrulation occurs during the end of the 2nd week."
+          },
+          {
+            topic: "مكوّن Notochord المستقبلي",
+            q: "In the adult, the notochord degenerates to form the:",
+            opts: [
+              "Spinal cord",
+              "Adrenal cortex",
+              "Nucleus pulposus of the intervertebral disc",
+              "Parietal layer of peritoneum"
+            ],
+            ans: 2,
+            qAr: "في الكائن البالغ، يضمحل الـ notochord ليكوّن:",
+            optsAr: [
+              "Spinal cord (الحبل الشوكي).",
+              "Adrenal cortex (قشرة الغدة الكظرية).",
+              "Nucleus pulposus of the intervertebral disc (النواة اللبية للقرص بين الفقرات).",
+              "Parietal layer of peritoneum (الطبقة الجدارية للبريتون)."
+            ],
+            vocab: "<strong>degenerates to</strong> = يضمحل ويتحول إلى.",
+            exp: "سلايد الـ notochord مكتوب فيها بالنص: Degenerate to nucleus pulposus of the intervertebral disc."
+          },
+          {
+            topic: "تكوين Cleavage (من بنك الأسئلة بالملف)",
+            q: "A series of mitotic cell divisions of the zygote is called:",
+            opts: [
+              "Cleavage",
+              "Implantation",
+              "Gastrulation",
+              "Spermiogenesis"
+            ],
+            ans: 0,
+            qAr: "سلسلة من الانقسامات الميتوزية لخلية الـ zygote تُسمّى:",
+            optsAr: [
+              "Cleavage (الانقسام/التفلج).",
+              "Implantation (الانغراس).",
+              "Gastrulation (التبطين).",
+              "Spermiogenesis (تشكيل الحيوان المنوي)."
+            ],
+            vocab: "<strong>series of mitotic cell divisions</strong> = سلسلة من الانقسامات الميتوزية.",
+            exp: "ده سؤال مباشر من صفحة الأسئلة في آخر الملف: Cleavage is a series of mitotic cell divisions of the zygote."
+          }
+        ]
+      },
+      {
+        name: "Below Average",
+        label: "Level 2: Below Average (أقل من المتوسط)",
+        questions: [
+          {
+            topic: "معنى Delamination",
+            q: "Which cell movement during gastrulation specifically means forming a new layer from an old one?",
+            opts: [
+              "Invagination",
+              "Delamination",
+              "Migration",
+              "Folding"
+            ],
+            ans: 1,
+            qAr: "أي حركة خلوية أثناء الـ gastrulation تعني تحديدًا تكوين طبقة جديدة من طبقة قديمة؟",
+            optsAr: [
+              "Invagination (الانبعاج للداخل).",
+              "Delamination (الانفصال الطبقي).",
+              "Migration (الهجرة).",
+              "Folding (الانثناء)."
+            ],
+            vocab: "<strong>specifically means</strong> = تعني تحديدًا.",
+            exp: "في أول سلايد، الدكتورة/الدكتور كاتب جنب Delamination تعريفها بين قوسين: (form new layer from old one)."
+          },
+          {
+            topic: "مكان ظهور Primitive streak",
+            q: "The primitive streak appears in which region of the epiblast layer?",
+            opts: [
+              "Cranial region",
+              "Caudal region",
+              "Lateral border",
+              "Central region of area opaca"
+            ],
+            ans: 1,
+            qAr: "يظهر الـ primitive streak في أي منطقة من طبقة الـ epiblast؟",
+            optsAr: [
+              "Cranial region (المنطقة الأمامية/الرأسية).",
+              "Caudal region (المنطقة الخلفية/الذيلية).",
+              "Lateral border (الحافة الجانبية).",
+              "Central region of area opaca (الجزء المركزي من المنطقة المعتمة)."
+            ],
+            vocab: "<strong>caudal</strong> = ناحية الذيل / الخلف، وعكسها <strong>cranial</strong> = ناحية الرأس / الأمام.",
+            exp: "في سلايد Primitive streak formation: It appeared in the caudal region of epiblast layer."
+          },
+          {
+            topic: "مصير أول مجموعة خلايا تهاجر من Primitive streak",
+            q: "The first group of cells that migrate and involute through the primitive streak displace the hypoblast cells to form the:",
+            opts: [
+              "Ectoderm",
+              "Mesoderm",
+              "Endoderm",
+              "Notochord"
+            ],
+            ans: 2,
+            qAr: "أول مجموعة من الخلايا تهاجر وتنثني للداخل عبر الـ primitive streak وتُزيح خلايا الـ hypoblast تكوّن:",
+            optsAr: [
+              "Ectoderm (الإكتوديرم).",
+              "Mesoderm (الميزوديرم).",
+              "Endoderm (الإندوديرم).",
+              "Notochord (الحبل الظهري)."
+            ],
+            vocab: "<strong>displace</strong> = تُزيح أو تحل محل.",
+            exp: "المعلومة دي موجودة في الشرح وفي أسئلة آخر الملف: أول مجموعة خلايا بتنزل بتزيح الـ hypoblast وتكوّن الـ endoderm (embryonic endoderm)."
+          },
+          {
+            topic: "مصير باقي خلايا Hypoblast",
+            q: "What happens to the rest of the hypoblast cells after they are displaced?",
+            opts: [
+              "They form the extraembryonic endoderm",
+              "They form the ectoderm",
+              "They form the paraxial mesoderm",
+              "They form the notochord"
+            ],
+            ans: 0,
+            qAr: "ماذا يحدث لباقي خلايا الـ hypoblast بعد إزاحتها؟",
+            optsAr: [
+              "تكوّن الـ extraembryonic endoderm (الإندوديرم خارج الجنين).",
+              "تكوّن الـ ectoderm.",
+              "تكوّن الـ paraxial mesoderm.",
+              "تكوّن الـ notochord."
+            ],
+            vocab: "<strong>the rest of</strong> = المتبقي من.",
+            exp: "في الملف: The rest of hypoblast cells forming extraembryonic endoderm. وموجودة كمان كسؤال MCQ في صفحة 18."
+          },
+          {
+            topic: "مكونات Primitive streak",
+            q: "Which of the following is NOT listed as a part of the primitive streak in the lecture?",
+            opts: [
+              "Two primitive folds",
+              "Primitive groove",
+              "Primitive pit",
+              "Buccopharyngeal membrane"
+            ],
+            ans: 3,
+            qAr: "أي مما يلي ليس مذكورًا كجزء من الـ primitive streak في المحاضرة؟",
+            optsAr: [
+              "Two primitive folds (ثنيتان بدائيتان).",
+              "Primitive groove (الأخدود البدائي).",
+              "Primitive pit (الحفرة البدائية).",
+              "Buccopharyngeal membrane (الغشاء الفموي البلعومي)."
+            ],
+            vocab: "انتبه لكلمة <strong>NOT</strong> معناها (ليس) — يعني اختار الحاجة الغريبة عن المجموعة.",
+            exp: "أجزاء الـ primitive streak هي: 2 primitive folds، primitive groove، primitive pit، و primitive node (Hensen's node). أما buccopharyngeal membrane فده موقع الفم المستقبلي."
+          },
+          {
+            topic: "مصدر تكوين Notochord",
+            q: "The notochord develops as a mesodermal cord from the:",
+            opts: [
+              "Primitive (Hensen's) node",
+              "Cloacal membrane",
+              "Lateral mesoderm",
+              "Hypoblast layer"
+            ],
+            ans: 0,
+            qAr: "يتكوّن الـ notochord كحبل ميزوديرمي من:",
+            optsAr: [
+              "Primitive (Hensen's) node (العقدة البدائية / هنسن).",
+              "Cloacal membrane (الغشاء المذرقي).",
+              "Lateral mesoderm (الميزوديرم الجانبي).",
+              "Hypoblast layer (طبقة الهايبوبلاست)."
+            ],
+            vocab: "<strong>mesodermal cord</strong> = حبل من الميزوديرم.",
+            exp: "في سلايد notochord formation: mesodermal cord developed from the primitive (Hansen's) node extend cranially in midline between ectoderm and endoderm."
+          },
+          {
+            topic: "مصير Cloacal membrane",
+            q: "The cloacal membrane will become the future:",
+            opts: [
+              "Mouth",
+              "Anus",
+              "Kidney",
+              "Vertebral column"
+            ],
+            ans: 1,
+            qAr: "الغشاء المذرقي (cloacal membrane) سيصبح في المستقبل:",
+            optsAr: [
+              "Mouth (الفم).",
+              "Anus (فتحة الشرج).",
+              "Kidney (الكلية).",
+              "Vertebral column (العمود الفقري)."
+            ],
+            vocab: "<strong>future</strong> = مستقبلي.",
+            exp: "الميزوديرم بيمتد بين الإكتوديرم والإندوديرم ماعدا منطقتين: buccopharyngeal membrane (future mouth) و cloacal membrane (future anus)."
+          },
+          {
+            topic: "مشتقات Intermediate mesoderm",
+            q: "Which organs are derived from the intermediate mesoderm?",
+            opts: [
+              "Bones and ligaments of the vertebral column",
+              "Kidney, gonads, and cortex of adrenal gland",
+              "Muscles of the gut and bronchial tree",
+              "Connective tissue and blood vessels of the thoracic wall"
+            ],
+            ans: 1,
+            qAr: "أي أعضاء تنشأ من الـ intermediate mesoderm؟",
+            optsAr: [
+              "عظام وأربطة العمود الفقري.",
+              "الكلية (kidney)، والمناسل (gonads)، وقشرة الغدة الكظرية (cortex of adrenal gland).",
+              "عضلات الأمعاء والشجرة الشعبية.",
+              "النسيج الضام والأوعية الدموية لجدار الصدر."
+            ],
+            vocab: "<strong>derived from</strong> = مُشتق من / ناشئ عن.",
+            exp: "في سلايد Mesoderm differentiation مكتوب بوضوح: 2. Intermediate mesoderm: will form kidney, gonads and cortex of adrenal gland."
+          },
+          {
+            topic: "تعريف Morula (من بنك الأسئلة)",
+            q: "A solid mass of approximately 8–16 blastomeres is called:",
+            opts: [
+              "Blastula",
+              "Blastocyst",
+              "Gastrula",
+              "Morula"
+            ],
+            ans: 3,
+            qAr: "كتلة صلبة من حوالي 8–16 خلية (blastomeres) تُسمّى:",
+            optsAr: [
+              "Blastula (البلاستيولا).",
+              "Blastocyst (البلاستوسيست).",
+              "Gastrula (الجاسترولا).",
+              "Morula (الموريولا / التوتية)."
+            ],
+            vocab: "<strong>solid mass</strong> = كتلة صلبة.",
+            exp: "موجودة نصًا في أسئلة آخر الملف (صفحة 19): Morula is a solid mass of approximately 8-16 blastomeres."
+          },
+          {
+            topic: "طبقة تغطي نواة الحيوان المنوي (من بنك الأسئلة)",
+            q: "The anterior two-thirds of the nucleus of the sperm is covered by the:",
+            opts: [
+              "Acrosome",
+              "Mitochondria",
+              "Mid piece",
+              "Centrioles"
+            ],
+            ans: 0,
+            qAr: "الثلثان الأماميان من نواة الحيوان المنوي يُغطّيان بـ:",
+            optsAr: [
+              "Acrosome (الأكروسوم).",
+              "Mitochondria (الميتوكوندريا).",
+              "Mid piece (القطعة الوسطى).",
+              "Centrioles (السنترولات)."
+            ],
+            vocab: "<strong>anterior two-thirds</strong> = الثلثان الأماميان.",
+            exp: "ده سؤال مباشر من صفحة 19 و20 في الملف: The anterior two thirds of the nucleus of the sperm is covered by the acrosome."
+          }
+        ]
+      },
+      {
+        name: "Medium",
+        label: "Level 3: Medium (متوسط)",
+        questions: [
+          {
+            topic: "الفرق الأساسي بين طيور وثدييات",
+            q: "According to the lecture, what is the main difference between gastrulation in mammals and in the chick?",
+            opts: [
+              "Mammals do not form a primitive streak",
+              "Mammals form extraembryonic tissues very early",
+              "Mammals lack a hypoblast layer",
+              "Mammals do not undergo embryonic folding"
+            ],
+            ans: 1,
+            qAr: "حسب المحاضرة، ما هو الاختلاف الرئيسي بين الـ gastrulation في الثدييات وفي الكتكوت (الطيور)؟",
+            optsAr: [
+              "الثدييات لا تكوّن primitive streak.",
+              "الثدييات تكوّن الأنسجة خارج الجنينية (extraembryonic tissues) مبكرًا جدًا.",
+              "الثدييات تفتقر لطبقة الـ hypoblast.",
+              "الثدييات لا تمر بعملية انثناء الجنين."
+            ],
+            vocab: "<strong>main difference</strong> = الاختلاف الرئيسي. <strong>very early</strong> = مبكرًا جدًا.",
+            exp: "في سلايد Gastrulation of mammals مكتوب: main differences is the formation of the extraembryonic tissues very early."
+          },
+          {
+            topic: "تراكيـب Paraxial mesoderm",
+            q: "The paraxial mesoderm becomes segmented into masses called somites, which will form:",
+            opts: [
+              "Bones, cartilage, ligaments of vertebral column, and muscles of back",
+              "Kidney and gonads",
+              "Muscles of the gut and bronchial tree",
+              "Visceral layer of peritoneum"
+            ],
+            ans: 0,
+            qAr: "يتقسّم الـ paraxial mesoderm إلى كتل تُسمّى somites، والتي ستكوّن:",
+            optsAr: [
+              "عظام وغضاريف وأربطة العمود الفقري وعضلات الظهر.",
+              "الكلية والمناسل.",
+              "عضلات الأمعاء والشجرة الشعبية.",
+              "الطبقة الحشوية للبريتون."
+            ],
+            vocab: "<strong>segmented into</strong> = مقسّم إلى.",
+            exp: "في سلايد Mesoderm differentiation: 1. Paraxial mesoderm: segmented into masses known as somite and will form bones, cartilage, ligaments of vertebral column and muscle of back."
+          },
+          {
+            topic: "مكوّنات Splanchnopleure",
+            q: "The splanchnopleure is formed by the combination of:",
+            opts: [
+              "Somatic mesoderm and ectoderm",
+              "Splanchnic mesoderm and endoderm",
+              "Paraxial mesoderm and notochord",
+              "Epiblast and hypoblast"
+            ],
+            ans: 1,
+            qAr: "يتكوّن الـ splanchnopleure من اتحاد:",
+            optsAr: [
+              "Somatic mesoderm مع ectoderm.",
+              "Splanchnic mesoderm مع endoderm.",
+              "Paraxial mesoderm مع notochord.",
+              "Epiblast مع hypoblast."
+            ],
+            vocab: "<strong>combination of</strong> = اتحاد / اجتماع.",
+            exp: "الملف بيفرّق بوضوح بين اتنين: splanchnic mesoderm + endoderm = splanchnopleure، أما somatic mesoderm + ectoderm = somatopleure."
+          },
+          {
+            topic: "طبقات البريتون من Lateral mesoderm",
+            q: "Which statement accurately compares the parietal and visceral layers of the peritoneum?",
+            opts: [
+              "Parietal comes from splanchnic mesoderm; visceral comes from somatic mesoderm",
+              "Parietal comes from somatic mesoderm; visceral comes from splanchnic mesoderm",
+              "Both layers come from paraxial mesoderm",
+              "Both layers come from intermediate mesoderm"
+            ],
+            ans: 1,
+            qAr: "أي عبارة تقارن بشكل صحيح بين الطبقة الجدارية (parietal) والحشوية (visceral) للبريتون؟",
+            optsAr: [
+              "الجدارية من splanchnic mesoderm والحشوية من somatic mesoderm.",
+              "الجدارية من somatic mesoderm والحشوية من splanchnic mesoderm.",
+              "كلاهما من paraxial mesoderm.",
+              "كلاهما من intermediate mesoderm."
+            ],
+            vocab: "<strong>accurately compares</strong> = تقارن بدقة.",
+            exp: "حسب سلايد 8: splanchnic mesoderm بيكوّن visceral layer of peritoneum (المغطية للأحشاء)، بينما somatic mesoderm بيكوّن parietal layer of peritoneum (المبطنة للجدار)."
+          },
+          {
+            topic: "الهدف من Folding of embryo",
+            q: "Embryonic folding changes the embryo from a flat shape into a cylindrical form to achieve:",
+            opts: [
+              "Bilaminar disc formation",
+              "A tube within a tube (gut within the body wall)",
+              "Disappearance of the ectoderm",
+              "Formation of the primitive streak"
+            ],
+            ans: 1,
+            qAr: "يحوّل انثناء الجنين (folding) شكل الجنين من مسطح إلى أسطواني لتحقيق:",
+            optsAr: [
+              "تكوين القرص ثنائي الطبقات.",
+              "تركيب أنبوب داخل أنبوب (الأمعاء داخل جدار الجسم).",
+              "اختفاء طبقة الإكتوديرم.",
+              "تكوين الخط البدائي."
+            ],
+            vocab: "<strong>cylindrical form</strong> = شكل أسطواني. <strong>achieve</strong> = يحقق.",
+            exp: "مكتوب في سلايد 9: To achieve \"tube within a tube\" (gut within the body wall) و To change from flat shape embryo into cylindrical form."
+          },
+          {
+            topic: "اتصال الأمعاء بكيس المح",
+            q: "During embryonic folding, the upper part of the yolk sac enters the abdominal cavity to form the gut, which remains connected to the outer yolk sac via the:",
+            opts: [
+              "Yolk stalk",
+              "Primitive groove",
+              "Notochord",
+              "Neural tube"
+            ],
+            ans: 0,
+            qAr: "أثناء انثناء الجنين، يدخل الجزء العلوي من كيس المح إلى التجويف البطني ليكوّن الأمعاء، والتي تبقى متصلة بكيس المح الخارجي عن طريق:",
+            optsAr: [
+              "Yolk stalk (ساق المح).",
+              "Primitive groove (الأخدود البدائي).",
+              "Notochord (الحبل الظهري).",
+              "Neural tube (الأنبوب العصبي)."
+            ],
+            vocab: "<strong>remains connected via</strong> = تظل متصلة عبر.",
+            exp: "في سلايد 9: During folding upper part of yolk sac enter abdominal cavity of embryo to form the gut; gut still connected to outer yolk sac by yolk stalk."
+          },
+          {
+            topic: "وظائف Notochord",
+            q: "Which of the following functions belongs to the notochord?",
+            opts: [
+              "Acts as a primitive vertebral column and growth promoter for vertebrae and nervous system",
+              "Forms the muscles of the intestinal wall",
+              "Separates maternal blood from fetal blood",
+              "Prevents implantation in the uterine tube"
+            ],
+            ans: 0,
+            qAr: "أي وظيفة من الوظائف التالية تخص الـ notochord؟",
+            optsAr: [
+              "يعمل كعمود فقري بدائي ومحفز لنمو الفقرات والجهاز العصبي.",
+              "يكوّن عضلات جدار الأمعاء.",
+              "يفصل دم الأم عن دم الجنين.",
+              "يمنع الانغراس في قناة الرحم."
+            ],
+            vocab: "<strong>growth promoter</strong> = محفّز للنمو.",
+            exp: "في سلايد 6: Act primitive vertebral column of embryo، و Growth promoter for vertebrae and nervous system."
+          },
+          {
+            topic: "سبب منع الحمل خارج الرحم (من بنك الأسئلة)",
+            q: "During cleavage in mammals, implantation of the embryo into the uterine tube is prevented by the:",
+            opts: [
+              "Granulosa cells",
+              "Inner cell mass",
+              "Blastocoel",
+              "Zona pellucida"
+            ],
+            ans: 3,
+            qAr: "أثناء الانقسام في الثدييات، يتم منع انغراس الجنين في قناة الرحم بواسطة:",
+            optsAr: [
+              "Granulosa cells (الخلايا الحبيبية).",
+              "Inner cell mass (كتلة الخلايا الداخلية).",
+              "Blastocoel (التجويف البلاستولي).",
+              "Zona pellucida (المنطقة الشفافة)."
+            ],
+            vocab: "<strong>prevented by</strong> = يُمنع بواسطة.",
+            exp: "ده سؤال مباشر في صفحتي 19 و20: الغلاف اللي بيفضل محيط بالجنين أثناء الـ cleavage وبيمنع انغراسه بدري في قناة الرحم هو الـ zona pellucida."
+          },
+          {
+            topic: "الفرق بين Placenta وغيرها (من بنك الأسئلة)",
+            q: "The specialized structure of mammals that separates the blood of the mother from that of the fetus is the:",
+            opts: [
+              "Trophoblast",
+              "Chorion",
+              "Decidua",
+              "Placenta"
+            ],
+            ans: 3,
+            qAr: "التركيب المتخصص في الثدييات الذي يفصل دم الأم عن دم الجنين هو:",
+            optsAr: [
+              "Trophoblast.",
+              "Chorion.",
+              "Decidua.",
+              "Placenta (المشيمة)."
+            ],
+            vocab: "<strong>separates</strong> = يفصل.",
+            exp: "موجودة نصًا في أسئلة آخر الملف (صفحة 19 و20): Specialized structure of mammals which separates the blood of mother from that of fetus is placenta."
+          },
+          {
+            topic: "معنى Spermiation (من بنك الأسئلة)",
+            q: "The process by which the sperm becomes mature, frees itself from Sertoli cells, and goes to the lumen of the seminiferous tubule is:",
+            opts: [
+              "Spermatogenesis",
+              "Spermatocytogenesis",
+              "Spermiation",
+              "Spermiogenesis"
+            ],
+            ans: 2,
+            qAr: "العملية التي ينضج فيها الحيوان المنوي ويتحرر من خلايا سيرتولي ويذهب إلى تجويف الأنبوبة المنوية هي:",
+            optsAr: [
+              "Spermatogenesis.",
+              "Spermatocytogenesis.",
+              "Spermiation.",
+              "Spermiogenesis."
+            ],
+            vocab: "<strong>frees itself from</strong> = يتحرر من. <strong>lumen</strong> = تجويف.",
+            exp: "انتبه للفرق بين Spermiogenesis (تحويل الشكل) و Spermiation (التحرر من خلايا سيرتولي للتجويف) — الإجابة الصحيحة من بنك الأسئلة بالملف هي Spermiation."
+          }
+        ]
+      },
+      {
+        name: "Above Average",
+        label: "Level 4: Above Average (فوق المتوسط — ربط واستنتاج)",
+        questions: [
+          {
+            topic: "ربط مواقع عدم وجود الميزوديرم",
+            q: "If mesoderm failed to leave the two specific sites unoccupied during its lateral extension, which structures would lose their proper future openings?",
+            opts: [
+              "Mouth and anus",
+              "Kidneys and gonads",
+              "Vertebral column and back muscles",
+              "Thoracic wall and abdominal wall"
+            ],
+            ans: 0,
+            qAr: "لو فشل الميزوديرم في ترك الموقعين المحددين خاليين أثناء امتداده، أي تراكيب ستفقد فتحاتها المستقبلية الصحيحة؟",
+            optsAr: [
+              "الفم والشرج (mouth and anus).",
+              "الكليتين والمناسل.",
+              "العمود الفقري وعضلات الظهر.",
+              "جدار الصدر وجدار البطن."
+            ],
+            vocab: "<strong>unoccupied</strong> = غير مشغولة / فارغة.",
+            exp: "الملف بيوضح إن الميزوديرم بيمتد بين الإكتوديرم والإندوديرم ماعدا موقعين فقط: cranial buccopharyngeal membrane (اللي هيكون mouth) و cloacal membrane (اللي هيكون anus)."
+          },
+          {
+            topic: "تحليل حركة الخلايا عبر Primitive streak",
+            q: "Comparing the two waves of epiblast cells passing through the primitive streak, the second wave (main involuting cells) differs from the first wave because it:",
+            opts: [
+              "Stays localized between epiblast and endoderm to form the mesoderm",
+              "Displaces the hypoblast to form the embryonic endoderm",
+              "Remains on the surface to form the ectoderm",
+              "Forms the extraembryonic yolk sac"
+            ],
+            ans: 0,
+            qAr: "بمقارنة موجتي خلايا الـ epiblast العابرة عبر الـ primitive streak، تختلف الموجة الثانية (الخلايا الرئيسية المنثنية) عن الأولى في أنها:",
+            optsAr: [
+              "تستقر بين الـ epiblast والـ endoderm لتكوّن الـ mesoderm.",
+              "تُزيح الـ hypoblast لتكوّن الـ embryonic endoderm.",
+              "تبقى على السطح لتكوّن الـ ectoderm.",
+              "تكوّن كيس المح خارج الجنيني."
+            ],
+            vocab: "<strong>differs from</strong> = تختلف عن. <strong>localized between</strong> = مستقرة بين.",
+            exp: "أول مجموعة خلايا بتنزل بتزيح الـ hypoblast وتكوّن الـ endoderm. المجموعة التانية (main involute cells) بتتجمع في النص بين الإبيبلاست والإندوديرم وتكوّن الميزوديرم."
+          },
+          {
+            topic: "ربط Notochord بالعمود الفقري",
+            q: "A defect in the cells of Hensen's node migrating cranially in the midline would directly impair the formation of the:",
+            opts: [
+              "Notochord and consequently the nucleus pulposus",
+              "Area pellucida",
+              "Yolk sac",
+              "Cloacal membrane"
+            ],
+            ans: 0,
+            qAr: "وجود خلل في هجرة خلايا عقدة هنسن (Hensen's node) للأمام في خط المنتصف سيُضعف بشكل مباشر تكوين:",
+            optsAr: [
+              "الـ notochord وبالتالي الـ nucleus pulposus.",
+              "الـ area pellucida.",
+              "الـ yolk sac.",
+              "الـ cloacal membrane."
+            ],
+            vocab: "<strong>impair</strong> = يُضعف/يعوق. <strong>consequently</strong> = وبالتالي.",
+            exp: "بما إن الـ notochord بيتكوّن من خلايا Hensen's node وبيمتد للأمام في خط المنتصف، وبعدين بيضمحل لـ nucleus pulposus، فأي خلل في الهجرة دي هيأثر على الاتنين بالترتيب."
+          },
+          {
+            topic: "استنتاج مصدر عضلات الأمعاء من الرسم والشرح",
+            q: "The muscles of the intestinal wall and the muscle of the bronchial tree both share the same origin, which is the:",
+            opts: [
+              "Splanchnic mesoderm",
+              "Somatic mesoderm",
+              "Paraxial mesoderm",
+              "Ectoderm"
+            ],
+            ans: 0,
+            qAr: "عضلات جدار الأمعاء وعضلات الشجرة الشعبية تشتركان في نفس المنشأ وهو:",
+            optsAr: [
+              "Splanchnic mesoderm (الميزوديرم الحشوي).",
+              "Somatic mesoderm (الميزوديرم الجداري).",
+              "Paraxial mesoderm.",
+              "Ectoderm."
+            ],
+            vocab: "<strong>share the same origin</strong> = تشتركان في نفس المنشأ.",
+            exp: "في سلايد 8 مكتوب إن splanchnic mesoderm مع endoderm بيكوّن splanchnopleure، وهو اللي بيدي عضلات الشجرة الشعبية والأمعاء. وموجودة كمان في سؤال بصفحة 18."
+          },
+          {
+            topic: "ربط السائل داخل التجويف الجنيني",
+            q: "The coelom divides the lateral mesoderm into two layers. The outer layer contributes to the body wall, while the inner layer contributes to the:",
+            opts: [
+              "Visceral organs (gut and bronchial tree muscles)",
+              "Vertebral column ligaments",
+              "Adrenal gland cortex",
+              "Brain and spinal cord"
+            ],
+            ans: 0,
+            qAr: "يقسم الـ coelom الميزوديرم الجانبي إلى طبقتين؛ الطبقة الخارجية تساهم في جدار الجسم، بينما الطبقة الداخلية تساهم في:",
+            optsAr: [
+              "الأعضاء الحشوية (عضلات الأمعاء والشجرة الشعبية).",
+              "أربطة العمود الفقري.",
+              "قشرة الغدة الكظرية.",
+              "المخ والحبل الشوكي."
+            ],
+            vocab: "<strong>contributes to</strong> = يساهم في.",
+            exp: "الـ coelom بيقسم الـ lateral mesoderm لـ outer somatic (لجدار الجسم والـ parietal peritoneum) و inner splanchnic (للأحشاء والـ visceral peritoneum)."
+          },
+          {
+            topic: "تحليل التحول الشكلي في الثدييات",
+            q: "In mammals, once delamination of the inner cell mass establishes the hypoblast layer lining the inner surface of the trophoblast, the blastocoel becomes:",
+            opts: [
+              "A primitive gut (archenteron) that remains outside the embryo as the extraembryonic yolk sac",
+              "The neural tube",
+              "The coelom inside the lateral mesoderm",
+              "The amniotic cavity"
+            ],
+            ans: 0,
+            qAr: "في الثدييات، بمجرد أن يُنشئ الـ delamination لكتلة الخلايا الداخلية طبقة الـ hypoblast المبطنة للسطح الداخلي للـ trophoblast، يصبح الـ blastocoel:",
+            optsAr: [
+              "أمعاء بدائية (archenteron) تبقى خارج الجنين ككيس مح خارج جنيني.",
+              "الأنبوب العصبي.",
+              "التجويف داخل الميزوديرم الجانبي.",
+              "التجويف الأمنيوني."
+            ],
+            vocab: "<strong>lining the inner surface</strong> = مبطّن للسطح الداخلي.",
+            exp: "مكتوب في سلايد 12: so the blastocoel become lined by hypoblast cells forming a primitive gut or archenteron, primitive gut remain outside embryo as extraembryonic yolk sac."
+          },
+          {
+            topic: "تحليل حالة Sacrococcygeal teratoma بالصور",
+            q: "In the clinical image shown in the lecture (Fig 3.1), a sacrococcygeal teratoma develops from which type of cells?",
+            opts: [
+              "Totipotent cells",
+              "Somatic mesoderm only",
+              "Mature sperm cells",
+              "Follicular cells"
+            ],
+            ans: 0,
+            qAr: "في الصورة الإكلينيكية المذكورة في المحاضرة، ينشأ ورم الـ sacrococcygeal teratoma من أي نوع من الخلايا؟",
+            optsAr: [
+              "Totipotent cells (خلايا كاملة القدرة).",
+              "Somatic mesoderm فقط.",
+              "خلايا حيوانات منوية ناضجة.",
+              "الخلايا الجريبية."
+            ],
+            vocab: "<strong>totipotent cells</strong> = خلايا عندها القدرة إنها تتخصص لأي نوع أنسجة.",
+            exp: "في الشرح اللي تحت صورة صفحة 17 مكتوب بالنص: tumour which develops from the totipotent cells."
+          },
+          {
+            topic: "مقارنة التسمية بين Embryonic layers",
+            q: "Why does the lecture refer to the embryo as a 'bilaminar disc' before primitive streak formation, and a 'trilaminar structure' after gastrulation?",
+            opts: [
+              "Because it has two layers (epiblast and hypoblast) first, then three (ectoderm, mesoderm, and endoderm)",
+              "Because it has two cavities first, then three cavities",
+              "Because it starts with two somites, then three somites",
+              "Because it has two primitive streaks, then three"
+            ],
+            ans: 0,
+            qAr: "لماذا تشير المحاضرة إلى الجنين بـ 'bilaminar disc' قبل تكوين الـ primitive streak، وبـ 'trilaminar structure' بعد الـ gastrulation؟",
+            optsAr: [
+              "لأنه يتكون من طبقتين (epiblast و hypoblast) أولًا، ثم ثلاث طبقات (ectoderm و mesoderm و endoderm).",
+              "لأنه يحتوي على تجويفين ثم ثلاثة.",
+              "لأنه يبدأ باثنين من السومايتس ثم ثلاثة.",
+              "لأنه يحتوي على خطين بدائيين ثم ثلاثة."
+            ],
+            vocab: "<strong>bi-</strong> = اثنين، <strong>tri-</strong> = ثلاثة، <strong>laminar</strong> = طبقي.",
+            exp: "الـ hypoblast مع الـ epiblast بيعملوا القرص ثنائي الطبقات (bilaminar)، وبعدين عن طريق الـ primitive streak بيتكوّن الـ 3 طبقات الأساسية فيتحول إلى trilaminar."
+          },
+          {
+            topic: "الربط بين الأولوية الزمنية في Oogenesis (من بنك الأسئلة)",
+            q: "Combining two questions from the PDF question bank: the first step of oogenesis (and production of primary oocytes) occurs during:",
+            opts: [
+              "Fetal life (before birth)",
+              "Puberty",
+              "Ovulation",
+              "Fertilization"
+            ],
+            ans: 0,
+            qAr: "بدمج سؤالين من بنك الأسئلة في الملف: الخطوة الأولى من الـ oogenesis (وإنتاج الـ primary oocytes) تحدث خلال:",
+            optsAr: [
+              "الحياة الجنينية (قبل الولادة).",
+              "البلوغ.",
+              "التبويض.",
+              "الإخصاب."
+            ],
+            vocab: "<strong>fetal life</strong> = الحياة الجنينية (قبل الولادة).",
+            exp: "في صفحة 18 وصفحة 19: السؤالين بيكملوا بعض — أول خطوة في oogenesis في fetal life، والـ primary oocyte بتتنتج بس before birth."
+          },
+          {
+            topic: "استنتاج تركيب الـ Allantois (من بنك الأسئلة)",
+            q: "Based on the lecture's definition of splanchnopleure and the question bank, the structure of the allantois is:",
+            opts: [
+              "Splanchnopleure (splanchnic mesoderm + endoderm)",
+              "Somatopleure (somatic mesoderm + ectoderm)",
+              "Endoderm only",
+              "Mesoderm only"
+            ],
+            ans: 0,
+            qAr: "بناءً على تعريف المحاضرة للـ splanchnopleure وبنك الأسئلة، تركيب الـ allantois هو:",
+            optsAr: [
+              "Splanchnopleure (ميزوديرم حشوي + إندوديرم).",
+              "Somatopleure (ميزوديرم جداري + إكتوديرم).",
+              "إندوديرم فقط.",
+              "ميزوديرم فقط."
+            ],
+            vocab: "<strong>structure of</strong> = تركيب الـ.",
+            exp: "الـ allantois في سؤال صفحة 18 إجابته splanchnopleure (اللي هي زي ما شرحت المحاضرة: اتحاد splanchnic mesoderm مع endoderm)."
+          }
+        ]
+      }
+    ];
+
+    let currentLevel = 0;
+    let currentQ = 0;
+    let score = 0;
+    let answers = [];
+
+    function goHome() {
+      document.getElementById('home-screen').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startLevel(idx) {
+      currentLevel = idx;
+      currentQ = 0;
+      score = 0;
+      answers = [];
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('level-badge').textContent = levels[currentLevel].label;
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function retryLevel() {
+      startLevel(currentLevel);
+    }
+
+    function startNextLevel() {
+      if (currentLevel < levels.length - 1) startLevel(currentLevel + 1);
+    }
+
+    function renderQuestion() {
+      const qObj = levels[currentLevel].questions[currentQ];
+      document.getElementById('q-index').textContent = currentQ + 1;
+      document.getElementById('live-score').textContent = score;
+      document.getElementById('progress-bar').style.width = ((currentQ) / 10 * 100) + '%';
+      document.getElementById('q-en').textContent = qObj.q;
+
+      const optWrap = document.getElementById('options-container');
+      optWrap.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      qObj.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectOption(i);
+        optWrap.appendChild(btn);
+      });
+
+      const fb = document.getElementById('feedback-box');
+      fb.classList.remove('show');
+      document.getElementById('next-btn').textContent = currentQ === 9 ? 'عرض النتيجة والمراجعة النهائية' : 'السؤال التالي ←';
+    }
+
+    function selectOption(chosen) {
+      const qObj = levels[currentLevel].questions[currentQ];
+      const isCorrect = chosen === qObj.ans;
+      if (isCorrect) score++;
+      answers.push({ chosen, isCorrect });
+
+      const btns = document.querySelectorAll('.opt-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === qObj.ans) b.classList.add('correct');
+        else if (i === chosen && !isCorrect) b.classList.add('wrong');
+      });
+
+      document.getElementById('live-score').textContent = score;
+      document.getElementById('progress-bar').style.width = ((currentQ + 1) / 10 * 100) + '%';
+
+      const statusEl = document.getElementById('fb-status');
+      const letters = ['A', 'B', 'C', 'D'];
+      if (isCorrect) {
+        statusEl.className = 'fb-status ok';
+        statusEl.textContent = `إجابة صحيحة! (${letters[qObj.ans]})`;
+      } else {
+        statusEl.className = 'fb-status bad';
+        statusEl.textContent = `إجابة خاطئة — اخترت (${letters[chosen]})، والإجابة الصحيحة هي (${letters[qObj.ans]}).`;
+      }
+
+      document.getElementById('fb-q-ar').textContent = qObj.qAr;
+      const ul = document.getElementById('fb-opts-ar');
+      ul.innerHTML = '';
+      qObj.optsAr.forEach((txt, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${letters[i]})</strong> ${txt}${i === qObj.ans ? ' <span style="color:#86efac;">(الصحيحة)</span>' : ''}`;
+        ul.appendChild(li);
+      });
+
+      document.getElementById('fb-vocab').innerHTML = `<strong>كلمة/مصطلح مهم:</strong> ${qObj.vocab}`;
+      document.getElementById('fb-exp').textContent = qObj.exp;
+      document.getElementById('feedback-box').classList.add('show');
+    }
+
+    function nextQuestion() {
+      if (currentQ < 9) {
+        currentQ++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const lvl = levels[currentLevel];
+      const wrongCount = 10 - score;
+      document.getElementById('res-level-title').textContent = `نتيجة ${lvl.label}`;
+      document.getElementById('res-score').textContent = `${score} / 10`;
+      document.getElementById('res-ok').textContent = `صحيحة: ${score}`;
+      document.getElementById('res-bad').textContent = `خاطئة: ${wrongCount}`;
+
+      let comment = "";
+      if (score === 10) comment = "ممتاز، قفّلت المستوى ده بدون غلطة.";
+      else if (score >= 8) comment = "شغل عالي جدًا، باقيلك حاجات بسيطة وتقفله.";
+      else if (score >= 6) comment = "كويس، بس محتاج تراجع النقط اللي وقعت منك تحت.";
+      else comment = "الدرجة دي بتقول إنك محتاج تذاكر السلايدات تاني قبل ما تكمّل.";
+      document.getElementById('res-comment').textContent = comment;
+
+      const weakTopics = [];
+      lvl.questions.forEach((q, i) => {
+        if (!answers[i].isCorrect && !weakTopics.includes(q.topic)) weakTopics.push(q.topic);
+      });
+      const weakBox = document.getElementById('weak-box');
+      if (weakTopics.length === 0) {
+        weakBox.innerHTML = `<h3>نقاط الضعف في المستوى ده</h3><p style="margin:0;">مفيش أي نقطة ضعف — جاوبت على كل الأسئلة صح.</p>`;
+      } else {
+        weakBox.innerHTML = `<h3>نقاط الضعف اللي محتاج تراجعها (${weakTopics.length})</h3><ul style="margin:0; padding-right:18px;">` +
+          weakTopics.map(t => `<li>${t}</li>`).join('') + `</ul>`;
+      }
+
+      const nextLvlBtn = document.getElementById('next-level-btn');
+      if (currentLevel < levels.length - 1) {
+        nextLvlBtn.classList.remove('hidden');
+        nextLvlBtn.textContent = `ابدأ المستوى التالي: ${levels[currentLevel + 1].name} ←`;
+      } else {
+        nextLvlBtn.classList.add('hidden');
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const rev = document.getElementById('review-container');
+      rev.innerHTML = '';
+      lvl.questions.forEach((q, i) => {
+        const a = answers[i];
+        const div = document.createElement('div');
+        div.className = 'review-item ' + (a.isCorrect ? 'ok' : 'bad');
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong>سؤال ${i + 1} (${q.topic})</strong>
+            <span style="font-weight:700; color:${a.isCorrect ? '#86efac' : '#fca5a5'};">${a.isCorrect ? '✓ صح' : '✗ خطأ'}</span>
+          </div>
+          <div class="ltr" style="font-weight:600; margin-bottom:6px; text-align:left; width:100%;">${q.q}</div>
+          <div style="color:#cbd5e1; font-size:0.93rem; margin-bottom:6px;"><strong>الترجمة:</strong> ${q.qAr}</div>
+          <div style="font-size:0.92rem; margin-bottom:4px;">
+            <strong>إجابتك:</strong> ${letters[a.chosen]}) ${q.optsAr[a.chosen]}<br/>
+            <strong>الإجابة الصحيحة:</strong> ${letters[q.ans]}) ${q.optsAr[q.ans]}
+          </div>
+          <div style="font-size:0.91rem; color:#94a3b8; margin-top:6px;"><strong>السبب:</strong> ${q.exp}</div>
+        `;
+        rev.appendChild(div);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
